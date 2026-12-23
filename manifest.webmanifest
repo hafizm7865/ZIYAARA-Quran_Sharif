@@ -1,0 +1,30 @@
+{
+  "name": "ZIYAARA Quran Sharif",
+  "short_name": "ZIYAARA",
+  "description": "The Holy Quran with Arabic, Roman English, Roman Hinglish and English translation, in a realistic digital Mushaf.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#062219",
+  "theme_color": "#0c3b2d",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

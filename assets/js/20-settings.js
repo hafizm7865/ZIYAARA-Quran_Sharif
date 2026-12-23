@@ -1,0 +1,29 @@
+"use strict";
+/* ===== Settings ===== */
+const seg=(k,l,o)=>`<div class="field"><div class="lab">${l}</div><div class="seg" role="group" aria-label="${l}">${o.map(([v,t])=>`<button data-seg="${k}" data-val="${v}" aria-pressed="${S[k]===v}">${t}</button>`).join('')}</div></div>`;
+function renderSettings(){
+  const col={ar:'var(--ink)',ro:'var(--c-ro)',hi:'var(--c-hi)',en:'var(--c-en)'};
+  $('#setBody').innerHTML=`<h3 class="sec" style="margin-top:4px">Texts shown</h3>`+LAYERS.map(l=>`<button class="tog" data-layer="${l}" aria-pressed="${S.layers[l]}"><i class="sw" style="background:${col[l]}"></i><span>${LN[l]}</span></button>`).join('')+
+  `<p class="hint">Every sheet holds exactly one page of the 604-page Madinah Mushaf, whichever texts you show.</p>
+  ${seg('left','Left column',[['mean','Meaning in Hinglish'],['pron','Pronunciation']])}${S.left==='mean'?seg('mid','Middle column',[['pron','As recited'],['word','Word by word']]):''}${seg('script','Arabic script',[['ind','Indo-Pak'],['uth','Uthmani (Madinah)']])}<h3 class="sec">Text size</h3>`+LAYERS.map(l=>`<div class="field"><div class="lab"><label for="z-${l}" style="margin:0">${LN[l]}</label><output id="o-${l}">${Math.round(S.size[l]*100)}%</output></div><input type="range" id="z-${l}" data-size="${l}" min="70" max="190" step="5" value="${S.size[l]*100}" style="--p:${(S.size[l]*100-70)/1.2}%"></div>`).join('')+
+  `<button class="btn sec2" id="zReset">Reset text sizes</button><h3 class="sec">Reading</h3>
+  <button class="tog" data-set="night" aria-pressed="${S.night}"><span>Night mode</span></button>
+  <button class="tog" data-set="marks" aria-pressed="${S.marks}"><span>Precise letters<small>In word-by-word Roman English, adds ā, ḥ and ṣ so every Arabic letter is distinct</small></span></button>
+  <h3 class="sec">Background</h3><button class="bgrow" id="bgNow" data-act="background"><svg class="i"><use href="#i-image"/></svg><span>${esc(Bg.name())}<small>Choose a scene or your own picture</small></span><svg class="i"><use href="#i-right"/></svg></button>
+  <h3 class="sec">Sound</h3>
+  <button class="tog" data-set="bismillah" aria-pressed="${S.bismillah}"><span>Bismillah on opening<small>Recited once by Mishary Rashid Alafasy each time the cover opens</small></span></button>
+  <button class="tog" data-set="pageSound" aria-pressed="${S.pageSound}"><span>Page-turning sound</span></button>
+  <div class="field"><div class="lab"><label for="vol" style="margin:0">Volume</label><output id="volO">${Math.round(S.volume*100)}%</output></div><input type="range" id="vol" min="0" max="100" step="5" value="${S.volume*100}" style="--p:${S.volume*100}%"></div>
+  <button class="tog" data-act="full" aria-pressed="${!!document.fullscreenElement}"><span>Full screen</span></button>
+  <h3 class="sec">Keyboard</h3><p class="about">Left arrow turns to the next page and right arrow goes back, as in a printed Quran. Press / to search, B to bookmark, N for night mode, F for full screen, Z to see the whole page and P to play or pause.</p>
+  <h3 class="sec">Credits</h3><p class="about">${COVER_TEXT.credit.join('<br>')}</p><h3 class="sec">About the text</h3><p class="about">Arabic follows the reading of Hafs from Asim. Page, juz and ruku divisions follow the 604-page Madinah Mushaf. The Hinglish meaning is the Roman Urdu edition of Abul Ala Maududi’s translation. The English translation is by Abdullah Yusuf Ali. The Roman pronunciation is produced from the Arabic by recitation rules, so it matches word for word. Roman letters cannot carry every sound of Arabic, so please learn recitation from a teacher or the audio. ZIYAARA is the name and mark of this application; its emblem is the letter zay drawn as a crescent, with a star for its dot. Recitations stream from everyayah.com. The opening Bismillah is recited by Mishary bin Rashid Alafasy (QuranHub, public domain). Page sounds are made from paper recordings by Kenney (CC0).</p>`;
+}
+const syncLayers=()=>$$('[data-layer]').forEach(b=>b.setAttribute('aria-pressed',S.layers[b.dataset.layer]));
+function applySizes(){for(const l of LAYERS)document.documentElement.style.setProperty(`--${l}-size`,S.size[l])}
+let zt;$('#setBody').addEventListener('input',e=>{if(e.target.id==='vol'){S.volume=e.target.value/100;e.target.style.setProperty('--p',e.target.value+'%');$('#volO').textContent=e.target.value+'%';Sound.volume(S.volume);save();return}const l=e.target.dataset.size;if(!l)return;S.size[l]=e.target.value/100;e.target.style.setProperty('--p',(e.target.value-70)/1.2+'%');$('#o-'+l).textContent=e.target.value+'%';clearTimeout(zt);zt=setTimeout(()=>{applySizes();save();relayout()},120)});
+$('#setBody').addEventListener('click',e=>{if(e.target.id==='zReset'){S.size={ar:1,ro:1,hi:1,en:1};applySizes();save();renderSettings();relayout();return}
+  const g=e.target.closest('[data-seg]');if(g){S[g.dataset.seg]=g.dataset.val;save();const y=$('#setBody').scrollTop;renderSettings();$('#setBody').scrollTop=y;relayout();return}
+  const b=e.target.closest('[data-set]');if(!b)return;const k=b.dataset.set;if(k==='night')return night();S[k]=!S[k];b.setAttribute('aria-pressed',S[k]);save();if(k==='marks')relayout();if(k==='bismillah'&&!S.bismillah)Sound.stopBis();if(k==='pageSound'&&S.pageSound){Sound.unlock();setTimeout(()=>Sound.turn(),60)}});
+function backdrop(){return Bg.show()}
+function night(){S.night=!S.night;save();Turn.finish();paint();painted.then(()=>{tv++;if(open){show(cur);prefetch()}});if(open)show(cur);backdrop();$('#niche').style.backgroundImage=Scene.niche(parseInt($('#niche').style.width),stage.clientHeight,S.night);$('[data-set=night]')?.setAttribute('aria-pressed',S.night)}
+function toggleLayer(l){const on=LAYERS.filter(x=>S.layers[x]);if(on.length===1&&on[0]===l)return toast('Keep at least one text on.');S.layers={...S.layers,[l]:!S.layers[l]};save();syncLayers();relayout()}

@@ -1,0 +1,22 @@
+"use strict";
+/* ===== Setting: warm stone with light falling through a carved star screen; a lit niche behind the closed book ===== */
+const Scene=(()=>{
+  function draw(w,h,n){const c=document.createElement('canvas'),q=.6;c.width=Math.max(2,w*q|0);c.height=Math.max(2,h*q|0);const x=c.getContext('2d'),W=c.width,H=c.height;
+    const g=x.createRadialGradient(W*.5,H*.36,0,W*.5,H*.5,Math.hypot(W,H)*.6);if(n){g.addColorStop(0,'#123126');g.addColorStop(.5,'#0a1d17');g.addColorStop(1,'#030908')}else{g.addColorStop(0,'#e9dcbd');g.addColorStop(.5,'#d6c297');g.addColorStop(1,'#a98c57')}x.fillStyle=g;x.fillRect(0,0,W,H);
+    let s=5;const R=()=>(s=(s*16807)%2147483647)/2147483647;
+    for(let i=0;i<60;i++){const r=(.05+R()*.2)*W,a=R()*W,b=R()*H,k=x.createRadialGradient(a,b,0,a,b,r),col=R()<.5?(n?'90,150,120':'255,246,220'):(n?'0,0,0':'120,88,38');k.addColorStop(0,`rgba(${col},${.05+R()*.06})`);k.addColorStop(1,`rgba(${col},0)`);x.fillStyle=k;x.fillRect(0,0,W,H)}
+    for(let i=0;i<26;i++){let a=R()*W,b=R()*H,d=R()*6.3;x.strokeStyle=`rgba(${n?'200,170,95':'122,90,40'},${.03+R()*.05})`;x.lineWidth=.5+R();x.beginPath();x.moveTo(a,b);for(let j=0;j<16;j++){d+=(R()-.5)*.8;a+=Math.cos(d)*W*.02;b+=Math.sin(d)*W*.02;x.lineTo(a,b)}x.stroke()}
+    for(let i=0;i<W*H/40;i++){x.fillStyle=`rgba(${R()<.5?'0,0,0':'255,250,230'},${R()*(n?.05:.045)})`;x.fillRect(R()*W,R()*H,1,1)}
+    // light through two arched windows, drawn small so that enlarging it softens the edges
+    const f=.42,l=document.createElement('canvas');l.width=W*f|0||2;l.height=H*f|0||2;const y=l.getContext('2d'),lw=l.width,lh=l.height;y.fillStyle='#fff';
+    for(const [ox,k] of [[-.03,1],[.60,1]]){y.save();y.translate(lw*ox,lh*.02);y.transform(1,.16,-.34,1,lw*.24,0);const ww=lw*.27*k,hh=lh*.9;y.beginPath();y.moveTo(0,hh);y.lineTo(0,hh*.3);y.quadraticCurveTo(0,hh*.1,ww/2,0);y.quadraticCurveTo(ww,hh*.1,ww,hh*.3);y.lineTo(ww,hh);y.closePath();y.clip();
+      const t=Math.max(12,ww/3.6);for(let i=-1;i<6;i++)for(let j=-1;j<hh/t+1;j++){const a=(i+.5)*t,b=(j+.5)*t;y.fill(new Path2D(Art.khatam(t*.45,a,b)+Art.khatam(t*.2,a,b,22.5)),'evenodd');y.fill(new Path2D(Art.khatam(t*.16,a+t/2,b+t/2)))}y.restore()}
+    y.globalCompositeOperation='source-in';const m=y.createLinearGradient(0,0,lw*.2,lh);m.addColorStop(0,n?'rgba(236,196,110,.34)':'rgba(255,248,222,.85)');m.addColorStop(1,n?'rgba(236,196,110,.03)':'rgba(255,248,222,.15)');y.fillStyle=m;y.fillRect(0,0,lw,lh);
+    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.globalAlpha=.3;for(const [a,b] of [[0,0],[1.6,1],[3,2]])x.drawImage(l,a,b,W,H);x.globalAlpha=1;
+    const v=x.createRadialGradient(W/2,H*.45,Math.min(W,H)*.4,W/2,H/2,Math.hypot(W,H)*.58);v.addColorStop(0,'rgba(40,24,0,0)');v.addColorStop(1,n?'rgba(0,0,0,.6)':'rgba(66,42,6,.42)');x.fillStyle=v;x.fillRect(0,0,W,H);return c}
+  function niche(w,h,n){const g=n?'#caa352':'#a77a28',arch=(i)=>{const a=i,b=w-i,sp=h*.36+i*.2,top=i*1.25+6;return `M${a} ${h}V${sp}C${a} ${sp*.52} ${w*.3} ${top+h*.075} ${w/2} ${top}C${w*.7} ${top+h*.075} ${b} ${sp*.52} ${b} ${sp}V${h}`};
+    const t=Math.max(34,w/11);let st='';for(let i=0;i*t<w;i++)for(let j=0;j*t<h*.42;j++)st+=Art.khatam(t*.5,(i+.5)*t,(j+.5)*t)+Art.khatam(t*.25,(i+.5)*t,(j+.5)*t,22.5);
+    return Art.uri(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs><radialGradient id="a" cx=".5" cy=".44" r=".62"><stop offset="0" stop-color="${n?'#2b5a45':'#fffaea'}" stop-opacity="${n?.85:.95}"/><stop offset=".6" stop-color="${n?'#123427':'#ecdcb4'}" stop-opacity=".7"/><stop offset="1" stop-color="${n?'#071510':'#b2935a'}" stop-opacity=".75"/></radialGradient><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".75" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="m"><rect width="${w}" height="${h}" fill="url(#f)"/></mask><clipPath id="o"><path clip-rule="evenodd" d="M0 0H${w}V${h*.44}H0Z${arch(w*.045)}Z"/></clipPath></defs>
+    <g mask="url(#m)"><g clip-path="url(#o)"><path d="${st}" fill="none" stroke="${g}" stroke-width="1" opacity=".5"/></g><path d="${arch(w*.045)}" fill="url(#a)"/><g fill="none" stroke="${g}"><path d="${arch(w*.02)}" stroke-width="1" opacity=".6"/><path d="${arch(w*.045)}" stroke-width="3.2"/><path d="${arch(w*.06)}" stroke-width="1"/><path d="${arch(w*.085)}" stroke-width=".8" opacity=".55"/></g></g></svg>`)}
+  return{draw,niche};
+})();
